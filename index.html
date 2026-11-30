@@ -1,0 +1,689 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#14251f">
+<title>DENEM KW — edytor księgi wieczystej</title>
+<style>
+:root{color-scheme:light;--ink:#18231f;--muted:#69766f;--line:#dce4df;--paper:#fff;--wash:#f3f6f4;--green:#1f5c46;--green-dark:#174735;--green-soft:#e6f1eb;--gold:#bd9655;--danger:#a63f3f;--shadow:0 12px 32px rgba(26,49,38,.08)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--wash);color:var(--ink);font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-size:14px;line-height:1.45}
+button,input,textarea{font:inherit}
+button{cursor:pointer}
+.topbar{background:#14251f;color:#fff;padding:18px 24px;display:flex;align-items:center;justify-content:space-between;gap:16px;border-bottom:3px solid var(--gold)}
+.brand{display:flex;align-items:center;gap:12px}.brand-mark{width:40px;height:40px;border:1px solid rgba(255,255,255,.35);border-radius:11px;display:grid;place-items:center;font-weight:800;letter-spacing:-1px;color:#e7d1a5}.brand-name{font-weight:800;letter-spacing:.12em;font-size:15px}.brand-sub{font-size:12px;color:#c3d0c8;margin-top:2px}
+.top-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.privacy{font-size:12px;color:#cbd7d0;display:flex;align-items:center;gap:6px;margin-right:8px}
+.btn{border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:9px;padding:9px 12px;font-weight:650;display:inline-flex;align-items:center;justify-content:center;gap:7px;transition:background .15s,border-color .15s;white-space:nowrap}.btn:hover{background:#f7faf8;border-color:#a9bcb0}.btn-primary{background:var(--green);border-color:var(--green);color:#fff}.btn-primary:hover{background:var(--green-dark);border-color:var(--green-dark)}.btn-quiet{background:transparent;color:inherit;border-color:rgba(255,255,255,.28)}.btn-quiet:hover{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.5)}.btn-danger{color:var(--danger)}.btn-small{padding:6px 9px;font-size:12px}.icon{width:16px;height:16px;display:inline-block;flex:0 0 auto}
+.page{max-width:1600px;margin:0 auto;padding:22px 22px 30px}.intro{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin-bottom:18px}.eyebrow{font-size:11px;font-weight:800;letter-spacing:.15em;color:var(--green);text-transform:uppercase}.intro h1{font-size:25px;line-height:1.15;margin:5px 0 7px;letter-spacing:-.035em}.intro p{margin:0;color:var(--muted);max-width:700px}.autosave{font-size:12px;color:var(--muted);display:flex;align-items:center;gap:7px;white-space:nowrap}.dot{width:7px;height:7px;border-radius:50%;background:#3a956c;display:inline-block}
+.workspace{display:grid;grid-template-columns:minmax(340px,.94fr) minmax(430px,1.06fr);gap:18px;align-items:start}.panel{background:var(--paper);border:1px solid var(--line);border-radius:15px;box-shadow:var(--shadow);overflow:hidden;min-width:0}.panel-head{padding:16px 18px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:12px}.panel-title{font-size:15px;font-weight:800;display:flex;align-items:center;gap:9px}.panel-title .num{width:27px;height:27px;border-radius:8px;background:var(--green-soft);color:var(--green);display:grid;place-items:center;font-size:12px}.panel-caption{font-size:12px;color:var(--muted);margin-top:3px}.panel-body{padding:14px}
+.sections{display:grid;gap:10px}.section-card{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#fff;border:2px solid #a7b9af;box-shadow:0 2px 5px rgba(24,55,43,.05);margin-bottom:10px;background:#fff}.section-head{width:100%;border:0;background:#fff;text-align:left;padding:13px 14px;display:flex;align-items:center;gap:11px}.section-head:hover{background:#fafcfb}.section-code{min-width:48px;height:34px;padding:0 8px;border-radius:8px;background:#edf3ef;color:var(--green);font-weight:800;display:grid;place-items:center}.section-heading{font-weight:750;flex:1}.section-meta{font-size:11px;color:var(--muted);font-weight:500;margin-top:2px}.chevron{color:var(--muted);transition:transform .15s}.section-card.collapsed .chevron{transform:rotate(-90deg)}.section-content{padding:0 13px 13px;border-top:1px solid #edf1ee}.section-card.collapsed .section-content{display:none}
+.entries-title{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:13px 0 9px}.entries-title strong{font-size:12px}.entry-list{display:grid;gap:9px}.entry{border:1px solid #e5ebe7;background:#fbfcfb;border-radius:10px;padding:11px}.entry-top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:9px}.entry-label{font-size:11px;font-weight:800;color:var(--muted);letter-spacing:.04em}.field-grid{display:grid;grid-template-columns:minmax(0,.78fr) minmax(0,1.22fr);gap:9px}.control{display:grid;gap:5px;min-width:0}.control label{font-size:11px;color:#58665e;font-weight:700}.control input,.control textarea{width:100%;min-width:0;border:1px solid #d8e1db;border-radius:8px;background:#fff;padding:9px 10px;color:var(--ink);outline:none}.control input:focus,.control textarea:focus{border-color:#65977f;box-shadow:0 0 0 3px rgba(48,117,83,.11)}.control textarea{resize:vertical;min-height:70px}.case-tools{display:flex;justify-content:flex-end;margin-top:4px}.case-btn{border:1px solid #d8e1db;background:#f7faf8;color:#315b46;border-radius:7px;padding:4px 7px;font-size:11px;font-weight:700;cursor:pointer}.case-btn:hover{background:#e6f1eb;border-color:#9ab9a5}.merge-btn{border:1px solid #d8e1db;background:#fff;color:#315b46;border-radius:7px;padding:4px 7px;font-size:11px;font-weight:700;cursor:pointer}.merge-btn:hover{background:#e6f1eb;border-color:#9ab9a5}.entry.merged .field-grid{grid-template-columns:1fr}.entry.merged .merge-hide{display:none!important}.entry.merged textarea.merged-default{text-align:center}.entry.merged textarea{min-height:34px;height:34px;resize:vertical}.entry.merged .control textarea{padding:6px 8px}.empty{padding:12px;border:1px dashed #d4ded7;border-radius:9px;color:var(--muted);font-size:12px;text-align:center;background:#fff}.section-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.section-actions .btn{flex:1}
+.preview-panel{position:sticky;top:12px}.preview-toolbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.preview-toolbar .btn{padding:8px 10px}.preview-paper-wrap{padding:16px;background:#eef2ef;max-height:calc(100vh - 205px);overflow:auto}.preview-paper{background:#fff;min-height:460px;padding:30px 28px;border:1px solid #e0e5e1;box-shadow:0 2px 7px rgba(0,0,0,.035);color:#1c2721;font-family:Calibri,Arial,sans-serif;font-size:10pt;line-height:1.15}.department-heading{background:#d5e5db!important;color:#174735!important;text-align:center!important;font-weight:800!important;border-top:2px solid #1f5c46!important;border-bottom:2px solid #1f5c46!important;letter-spacing:.1px}
+.report-title{display:none}.report-subtitle{display:none}.report-section{margin:0 0 18px;break-inside:avoid}.report-section h2{display:none}.report-table{width:100%;border-collapse:collapse;table-layout:fixed;font-family:Calibri,Arial,sans-serif;font-size:10pt;margin:0 0 0}.report-table th,.report-table td{font-family:Calibri,Arial,sans-serif;font-size:10pt;border:1px solid #cbd4ce;padding:0px 4px;text-align:left;vertical-align:top;overflow-wrap:anywhere;white-space:pre-wrap;line-height:1.0}.report-table th{background:#e7eee9;font-weight:700;text-align:center}.report-table .field-col{width:34%}.report-table .date-col{width:25%}.mentions-label{font-weight:700;font-style:italic;font-size:10pt;margin:3px 0 2px}.report-empty{font-size:11px;color:#737e77;font-style:italic;margin:0}.preview-note{padding:11px 14px;border-top:1px solid var(--line);font-size:11px;color:var(--muted);display:flex;align-items:flex-start;gap:8px}.status{min-height:18px;color:var(--green);font-size:12px;font-weight:650;margin-left:auto}.toast{position:fixed;right:20px;bottom:20px;z-index:20;background:#14251f;color:#fff;border-radius:10px;padding:12px 16px;box-shadow:var(--shadow);max-width:min(420px,calc(100vw - 40px));display:none}.toast.show{display:block}.footer{padding:16px 0 0;color:var(--muted);font-size:11px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+@media(max-width:1000px){.workspace{grid-template-columns:1fr}.preview-panel{position:static}.preview-paper-wrap{max-height:none}.intro{align-items:flex-start;flex-direction:column}.autosave{white-space:normal}}
+@media(max-width:600px){.topbar{padding:14px;align-items:flex-start;flex-direction:column}.top-actions{width:100%}.privacy{margin-right:auto}.page{padding:15px 10px 22px}.intro h1{font-size:22px}.workspace{gap:12px}.panel-head{padding:13px}.panel-body{padding:10px}.field-grid{grid-template-columns:1fr}.preview-paper-wrap{padding:8px}.preview-paper{padding:20px 14px;min-height:300px}.preview-toolbar{width:100%}.preview-toolbar .btn-primary{flex:1}#clearForm{white-space:nowrap}.section-actions .btn{flex:1 1 130px}}
+@media print{body{background:#fff}.topbar,.intro,.editor-panel,.preview-toolbar,.preview-note,.footer{display:none!important}.page{padding:0;max-width:none}.workspace{display:block}.panel{border:0;box-shadow:none}.panel-head{display:none}.preview-panel{position:static}.preview-paper-wrap{padding:0;max-height:none;overflow:visible;background:#fff}.preview-paper{border:0;box-shadow:none;padding:0;min-height:0}.report-section{break-inside:avoid}}
+
+.kw-manager{border:2px solid #a7b9af;border-radius:12px;padding:12px;margin-bottom:14px;background:#f8fbf9}
+.kw-manager-top{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.kw-manager-actions{display:flex;gap:6px;flex-wrap:wrap}
+.kw-manager-fields{display:grid;grid-template-columns:1fr;gap:5px;margin-top:10px}
+.kw-manager-fields label{font-size:12px;font-weight:700;color:var(--muted)}
+.kw-manager-fields input,.kw-manager-fields select{width:100%;min-height:36px;border:1px solid var(--line);border-radius:8px;padding:7px 9px;background:#fff;font:inherit}
+.kw-tabs{display:flex;flex-wrap:wrap;gap:6px;margin:2px 0 5px}.kw-tab{border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink);padding:8px 12px;font:inherit;font-weight:650;cursor:pointer;max-width:100%;overflow-wrap:anywhere}.kw-tab:hover{border-color:#9ab9a5;background:#f7faf8}.kw-tab.active{background:var(--green);border-color:var(--green);color:#fff}.kw-tab .kw-tab-number{font-weight:800;margin-right:5px}.kw-tab{user-select:none;cursor:grab}.kw-tab:active{cursor:grabbing}.kw-tab.dragging{opacity:.4}.kw-tab.drop-target{outline:2px dashed var(--gold);outline-offset:2px}.dept-copy{display:flex;align-items:center;gap:7px;flex-wrap:wrap;padding:10px 0 2px;margin-bottom:7px;border-bottom:1px solid #edf1ee}.dept-copy label{font-size:11px;color:var(--muted);font-weight:700}.dept-copy select{flex:1;min-width:170px;max-width:100%;min-height:34px;border:1px solid var(--line);border-radius:7px;padding:6px 8px;background:#fff;font:inherit}.dept-copy .copy-hint{font-size:11px;color:var(--muted);width:100%}
+.kw-manager-note{font-size:12px;color:var(--muted);margin:9px 0 0;line-height:1.4}
+.comparison-table{width:100%;table-layout:fixed}.comparison-table td,.comparison-table th{overflow-wrap:anywhere;word-wrap:break-word;word-break:break-all}
+.field-compare-panel{border-top:1px solid var(--line);margin-top:12px;padding-top:12px;display:grid;gap:7px}
+.field-compare-panel>strong{font-size:13px}.field-compare-panel label{font-size:12px;color:var(--muted)}
+.field-compare-panel select{width:100%;min-width:0}.compare-values,.compare-kw-choices,.field-groups{display:grid;gap:6px;font-size:12px}
+.compare-value,.compare-choice,.field-group-item{border:1px solid var(--line);border-radius:7px;padding:7px;background:#fff}
+.compare-choice{display:flex;gap:7px;align-items:flex-start}.compare-choice input{margin-top:2px}
+.field-groups{margin-top:5px}.field-group-item{display:flex;justify-content:space-between;gap:8px;align-items:center}
+</style>
+</head>
+<body>
+
+<main class="page">
+  <div class="workspace">
+    <section class="panel editor-panel" aria-label="Edycja treści księgi wieczystej">
+      <div class="panel-head"><div><div class="panel-title"><span class="num">01</span> Wprowadzanie danych</div><div class="panel-caption">Wpisz nazwę i treść pola tak, jak występują w KW.</div></div></div>
+      <div class="panel-body">
+        <div class="kw-manager" id="kwManager">
+          <div class="kw-manager-top"><strong>Księgi w raporcie</strong><div class="kw-manager-actions"><button class="btn btn-small" type="button" id="addKw">+ Dodaj KW</button><button class="btn btn-small btn-danger" type="button" id="removeKw">Usuń wybraną</button></div></div>
+          <div class="kw-manager-fields"><label>Wybierz księgę</label><div id="kwTabs" class="kw-tabs" role="tablist" aria-label="Księgi wieczyste"></div><label for="kwNumber">Pełny numer KW</label><input id="kwNumber" type="text" placeholder="Np. OL1O/00012345/6"></div>
+          <p class="kw-manager-note">Najpierw opisz każdą księgę niezależnie. Następnie porównaj pola i wybierz, które księgi mają wspólną treść.</p>
+        </div>
+        <div class="sections" id="editorSections"></div>
+      </div>
+    </section>
+    <section class="panel preview-panel" aria-label="Podgląd zestawienia">
+      <div class="panel-head">
+        <div><div class="panel-title"><span class="num">02</span> Podgląd na żywo</div><div class="panel-caption">Tekst w podglądzie jest automatycznie normalizowany.</div></div>
+        <div class="preview-toolbar">
+<button class="btn btn-primary" id="copyAnalysis" type="button">Kopiuj do analizy</button>
+<button class="btn btn-secondary" id="clearForm" type="button">Wyczyść formularz</button></div>
+      </div>
+      <div class="preview-paper-wrap"><div class="preview-paper" id="preview" aria-live="polite"></div></div>
+      <div class="preview-note"><span aria-hidden="true">ⓘ</span><span></span><span class="status" id="copyStatus" role="status"></span></div>
+    </section>
+  </div>
+  <div class="footer"><span>DENEM KW · Wersja 0.1</span><span>Aplikacja nie weryfikuje prawdziwości wpisów ani stanu prawnego nieruchomości.</span></div>
+</main>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script>
+(function(){
+'use strict';
+const STORAGE_KEY='denem-kw-editor-v1';
+const DEPARTMENTS=[
+ {id:'I-O',title:'Dział I-O — Oznaczenie nieruchomości'},
+ {id:'I-Sp',title:'Dział I-Sp — Spis praw związanych z własnością'},
+ {id:'II',title:'Dział II — Własność'},
+ {id:'III',title:'Dział III — Prawa, roszczenia i ograniczenia'},
+ {id:'IV',title:'Dział IV — Hipoteki'}
+];
+let nextId=1;
+let data=makeEmpty();
+let kwRecords=[];
+let activeKwId=1;
+let nextKwId=2;
+let sharedDepartments={};
+let fieldGroups=[]; // zachowane dla zgodności ze starszym zapisem; nie steruje raportem
+let collapsed={'I-O':true,'I-Sp':true,'II':true,'III':true,'IV':true};
+let toastTimer;
+function makeEmpty(){return Object.fromEntries(DEPARTMENTS.map(d=>[d.id,{fields:[],mentions:[]}]))}
+function esc(value){return String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function escapeTabText(value){return esc(value)}
+function dateDisplay(value){
+  if(!value)return '';
+  const m=String(value).match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  return m?m[3]+'.'+m[2]+'.'+m[1]:value;
+}
+function totalFor(id){return data[id].fields.length+' pól · '+data[id].mentions.length+' wzmianek'}
+function save(){
+  try{
+    const active=kwRecords.find(k=>k.id===activeKwId);
+    if(active){active.data=data;active.number=document.getElementById('kwNumber')?.value??active.number??'';}
+    localStorage.setItem(STORAGE_KEY,JSON.stringify({data,nextId,kwRecords,activeKwId,nextKwId,sharedDepartments,fieldGroups}));
+    document.getElementById('saveState').textContent='Zapisano lokalnie';
+  }catch(e){document.getElementById('saveState').textContent='Zapis lokalny niedostępny — dane istnieją do zamknięcia karty';}
+}
+function normalizeDepartmentData(source){
+  const out=makeEmpty();
+  if(!source)return out;
+  DEPARTMENTS.forEach(d=>{
+    const item=source[d.id];
+    if(item&&Array.isArray(item.fields)&&Array.isArray(item.mentions)){
+      out[d.id]={fields:item.fields.map(f=>({id:f.id||nextId++,name:String(f.name||''),value:String(f.value||''),merged:!!f.merged,defaultMergedText:!!f.defaultMergedText})),mentions:item.mentions.map(m=>({id:m.id||nextId++,date:String(m.date||''),description:String(m.description||'')}))};
+    }
+  });
+  return out;
+}
+function load(){
+  // Każde otwarcie aplikacji zaczyna nową sesję: jedna pusta KW.
+  // localStorage nadal służy do zapisu bieżącej sesji, ale stare dane nie są automatycznie wczytywane.
+  data=makeEmpty();
+  kwRecords=[{id:1,number:'',data}];
+  activeKwId=1;
+  nextKwId=2;
+  nextId=1;
+  sharedDepartments={};
+  fieldGroups=[];
+  try{localStorage.removeItem(STORAGE_KEY);}catch(e){}
+}
+function syncActiveKw(){
+  const active=kwRecords.find(k=>k.id===activeKwId);
+  if(active){active.data=data;const input=document.getElementById('kwNumber');if(input)active.number=input.value;}
+}
+function renderKwManager(){
+  const tabs=document.getElementById('kwTabs');
+  if(!tabs)return;
+  tabs.innerHTML=kwRecords.map((k,i)=>'<button type="button" class="kw-tab '+(k.id===activeKwId?'active':'')+'" role="tab" aria-selected="'+(k.id===activeKwId)+'" data-kw-tab="'+k.id+'" draggable="true" title="Przeciągnij, aby zmienić kolejność"><span class="kw-tab-number">'+(i+1)+'.</span>'+esc(k.number||'Nowa księga')+'</button>').join('');
+  const active=kwRecords.find(k=>k.id===activeKwId);
+  const numberInput=document.getElementById('kwNumber');
+  if(active&&numberInput&&numberInput.value!==active.number)numberInput.value=active.number;
+  const remove=document.getElementById('removeKw');if(remove)remove.disabled=kwRecords.length<=1;
+}
+function switchActiveKw(id){
+  syncActiveKw();
+  const next=kwRecords.find(k=>k.id===Number(id));
+  if(!next)return;
+  activeKwId=next.id;
+  data=next.data;
+  // Update the input before render() syncs the active record, so the previous KW name
+  // cannot overwrite the name belonging to the newly selected KW.
+  const numberInput=document.getElementById('kwNumber');
+  if(numberInput)numberInput.value=next.number||'';
+  render();
+}
+function iconPlus(){return '<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>'}
+function renderEditors(){
+  const root=document.getElementById('editorSections');
+  root.innerHTML=DEPARTMENTS.map(d=>{
+    const sec=data[d.id],isCollapsed=!!collapsed[d.id];
+    const fields=sec.fields.length?'<div class="entry-list">'+sec.fields.map((f,i)=>'<div class="entry '+(f.merged?'merged':'')+'" data-entry-type="field" data-dept="'+esc(d.id)+'" data-id="'+f.id+'"><div class="entry-top"><span class="entry-label">POLE '+(i+1)+'</span><div style="display:flex;gap:6px;flex-wrap:wrap"><button class="merge-btn" type="button" data-action="toggle-merge" data-dept="'+esc(d.id)+'" data-id="'+f.id+'">'+(f.merged?'Rozdziel pola':'Scal pola')+'</button><button class="btn btn-small btn-danger" type="button" data-action="delete-field" data-dept="'+esc(d.id)+'" data-id="'+f.id+'">Usuń</button></div></div><div class="field-grid"><div class="control merge-hide"><label for="field-name-'+f.id+'">Nazwa pola</label><input id="field-name-'+f.id+'" data-bind="name" data-dept="'+esc(d.id)+'" data-id="'+f.id+'" value="'+esc(f.name)+'" placeholder="Np. numer działki"><div class="case-tools"><button class="case-btn" type="button" data-action="lowercase" data-target="field-name-'+f.id+'">a↓ Zamień zaznaczenie na małe litery</button></div></div><div class="control"><label for="field-value-'+f.id+'">Treść pola</label><textarea id="field-value-'+f.id+'" class="'+(f.merged&&f.defaultMergedText?'merged-default':'')+'" data-bind="value" data-dept="'+esc(d.id)+'" data-id="'+f.id+'" rows="2" placeholder="Wpisz treść z KW">'+esc(f.value)+'</textarea><div class="case-tools"><button class="case-btn" type="button" data-action="insert-superscript" data-target="field-value-'+f.id+'">x² Wstaw indeks górny ²</button><button class="case-btn" type="button" data-action="lowercase" data-target="field-value-'+f.id+'">a↓ Zamień zaznaczenie na małe litery</button></div></div></div></div>').join('')+'</div>':'<div class="empty">Nie dodano jeszcze pól.</div>';
+    const mentions=sec.mentions.length?'<div class="entry-list">'+sec.mentions.map((m,i)=>'<div class="entry" data-entry-type="mention" data-dept="'+esc(d.id)+'" data-id="'+m.id+'"><div class="entry-top"><span class="entry-label">WZMIANKA '+(i+1)+'</span><button class="btn btn-small btn-danger" type="button" data-action="delete-mention" data-dept="'+esc(d.id)+'" data-id="'+m.id+'">Usuń</button></div><div class="field-grid"><div class="control"><label for="mention-date-'+m.id+'">Data wzmianki</label><input type="date" id="mention-date-'+m.id+'" data-bind="date" data-dept="'+esc(d.id)+'" data-id="'+m.id+'" value="'+esc(m.date)+'"></div><div class="control"><label for="mention-desc-'+m.id+'">Czego dotyczy wzmianka?</label><textarea id="mention-desc-'+m.id+'" data-bind="description" data-dept="'+esc(d.id)+'" data-id="'+m.id+'" rows="2" placeholder="Opis wzmianki">'+esc(m.description)+'</textarea><div class="case-tools"><button class="case-btn" type="button" data-action="lowercase" data-target="mention-desc-'+m.id+'">a↓ Zamień zaznaczenie na małe litery</button></div></div></div></div>').join('')+'</div>':'<div class="empty">Nie dodano jeszcze wzmianek.</div>';
+    const copyOptions=kwRecords.filter(k=>k.id!==activeKwId).map((k,i)=>'<option value="'+k.id+'">'+(kwRecords.findIndex(r=>r.id===k.id)+1)+'. '+esc(k.number||'Nowa księga')+'</option>').join('');
+    const copyControl=copyOptions?'<div class="dept-copy"><label for="copy-dept-'+esc(d.id)+'">Kopiuj ten dział z:</label><select id="copy-dept-'+esc(d.id)+'" data-copy-dept="'+esc(d.id)+'"><option value="">Wybierz księgę…</option>'+copyOptions+'</select><span class="copy-hint">Po wybraniu księgi jej pola i wzmianki zostaną skopiowane do tej KW.</span></div>':'';
+    return '<article class="section-card '+(isCollapsed?'collapsed':'')+'" data-section="'+esc(d.id)+'"><button type="button" class="section-head" data-action="toggle" data-dept="'+esc(d.id)+'" aria-expanded="'+(!isCollapsed)+'"><span class="section-code">'+esc(d.id)+'</span><span class="section-heading">'+esc(d.title.replace(/^Dział [^—]+— /,''))+'<div class="section-meta">'+totalFor(d.id)+'</div></span><svg class="icon chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg></button><div class="section-content">'+copyControl+'<div class="entries-title"><strong>Pola działu</strong><span class="section-meta">'+sec.fields.length+'</span></div>'+fields+'<div class="section-actions"><button class="btn btn-small" type="button" data-action="add-field" data-dept="'+esc(d.id)+'">'+iconPlus()+' Dodaj pole</button></div><div class="entries-title"><strong>Wzmianki</strong><span class="section-meta">'+sec.mentions.length+'</span></div>'+mentions+'<div class="section-actions"><button class="btn btn-small" type="button" data-action="add-mention" data-dept="'+esc(d.id)+'">'+iconPlus()+' Dodaj wzmiankę</button></div></div></article>';
+  }).join('');
+}
+function renderPreview(){
+  const root=document.getElementById('preview');
+  function tableFor(d,records){
+    const n=records.length;
+    const widths=[22,...Array(n).fill(78/n)];
+    const colgroup='<colgroup>'+widths.map(w=>'<col width="'+w+'%" style="width:'+w+'%">').join('')+'</colgroup>';
+    const header='<thead><tr><th colspan="'+(n+1)+'" class="department-heading" align="center">'+esc(d.title)+'</th></tr><tr><th align="center">Pole</th>'+records.map(k=>'<th align="center">'+esc(k.number.trim()||'Numer KW niepodany')+'</th>').join('')+'</tr></thead>';
+    const allFields=[];
+    records.forEach(k=>k.data[d.id].fields.forEach(f=>{
+      const name=String(f.name||'').trim();
+      if(!allFields.some(x=>x.name.toLocaleLowerCase('pl-PL')===name.toLocaleLowerCase('pl-PL')))allFields.push({name});
+    }));
+    const rows=allFields.map(field=>{
+      const matches=records.map(k=>k.data[d.id].fields.find(f=>String(f.name||'').trim().toLocaleLowerCase('pl-PL')===field.name.toLocaleLowerCase('pl-PL')));
+      const values=matches.map(f=>f?String(f.value||f.name||''):'');
+      const group=fieldGroups.find(g=>g.dept===d.id&&g.name.toLocaleLowerCase('pl-PL')===field.name.toLocaleLowerCase('pl-PL'));
+      if(group){
+        const selected=records.map((k,i)=>group.kwIds.includes(k.id)?i:-1).filter(i=>i>=0);
+        const sourceIndex=selected[0];
+        const common=values[sourceIndex]||'';
+        let cells='';
+        for(let i=0;i<n;){
+          if(selected.includes(i)){
+            let end=i;while(end+1<n&&selected.includes(end+1))end++;
+            if(end>i)cells+='<td colspan="'+(end-i+1)+'" align="center">'+esc(common).replace(/\n/g,'<br>')+'</td>';
+            else cells+='<td>'+esc(common).replace(/\n/g,'<br>')+'</td>';
+            i=end+1;
+          }else{cells+='<td>'+esc(values[i]).replace(/\n/g,'<br>')+'</td>';i++;}
+        }
+        return '<tr><td>'+esc(field.name)+'</td>'+cells+'</tr>';
+      }
+      return '<tr><td>'+esc(field.name)+'</td>'+values.map(v=>'<td>'+esc(v).replace(/\n/g,'<br>')+'</td>').join('')+'</tr>';
+    }).join('');
+    const anyFields=allFields.length>0;
+    const fieldsBody=anyFields?rows:(n>1?'<tr><td colspan="'+(n+1)+'" align="center">Brak wpisów</td></tr>':'<tr><td align="center">Brak wpisów</td><td colspan="'+n+'" align="center">Brak wpisów</td></tr>');
+    const main='<table class="report-table comparison-table"><colgroup>'+widths.map(w=>'<col width="'+w+'%" style="width:'+w+'%">').join('')+'</colgroup>'+header+'<tbody>'+fieldsBody+'</tbody></table>';
+    const mentions=records.map(k=>k.data[d.id].mentions);
+    const hasMentions=mentions.some(list=>list.length);
+    let mentionHTML='';
+    if(hasMentions){
+      const mentionRows=[];
+      const max=Math.max(...mentions.map(list=>list.length));
+      for(let i=0;i<max;i++){
+        const cells=mentions.map(list=>list[i]?'<td><em>'+esc(dateDisplay(list[i].date))+' — '+esc(list[i].description).replace(/\n/g,'<br>')+'</em></td>':'<td></td>');
+        mentionRows.push('<tr><td><em>Wzmianka '+(i+1)+'</em></td>'+cells.join('')+'</tr>');
+      }
+      mentionHTML='<div class="mentions-label"><em>Wzmianki</em></div><table class="report-table comparison-table mention-table">'+colgroup+'<thead><tr><th colspan="'+(n+1)+'" align="center">Wzmianki — według księgi wieczystej</th></tr></thead><tbody>'+mentionRows.join('')+'</tbody></table>';
+    }
+    return '<section class="report-section">'+main+mentionHTML+'</section>';
+  }
+  if(kwRecords.length<=1){
+    const records=kwRecords.length?kwRecords:[{number:'',data}];
+    root.innerHTML=DEPARTMENTS.map(d=>{
+      const sec=records[0].data[d.id];
+      const fieldRows=sec.fields.map(f=>f.merged
+        ?'<tr><td colspan="2"'+(f.defaultMergedText&&String(f.value).trim()==='Brak wpisów'?' style="text-align:center;"':'')+'>'+esc(f.value||f.name).replace(/\n/g,'<br>')+'</td></tr>'
+        :'<tr><td>'+esc(f.name)+'</td><td>'+esc(f.value).replace(/\n/g,'<br>')+'</td></tr>').join('');
+      const fieldsTable='<table class="report-table '+(d.id==='IV'?'mortgage-table':'fields-table')+'"><colgroup>'+(d.id==='IV'?'<col width="6.5%" style="width:6.5%"><col width="93.5%" style="width:93.5%">':'<col width="31%" style="width:31%"><col width="69%" style="width:69%">')+'</colgroup><thead><tr><th colspan="2" class="department-heading" align="center">'+esc(d.title)+'</th></tr><tr><th class="field-col" align="center">'+(d.id==='IV'?'Lp.':'Pole')+'</th><th align="center">Treść</th></tr></thead><tbody>'+(fieldRows||'<tr><td>&nbsp;</td><td>&nbsp;</td></tr>')+'</tbody></table>';
+      const mentionTable=sec.mentions.length?'<div class="mentions-label"><em>Wzmianki</em></div><table class="report-table mention-table"><colgroup><col width="25%" style="width:25%"><col width="75%" style="width:75%"></colgroup><thead><tr><th class="date-col">Data wzmianki</th><th>Treść wzmianki</th></tr></thead><tbody>'+sec.mentions.map(m=>'<tr><td><em>'+esc(dateDisplay(m.date))+'</em></td><td><em>'+esc(m.description).replace(/\n/g,'<br>')+'</em></td></tr>').join('')+'</tbody></table>':'';
+      return '<section class="report-section">'+fieldsTable+mentionTable+'</section>';
+    }).join('');
+    return;
+  }
+  root.innerHTML=DEPARTMENTS.map(d=>tableFor(d,kwRecords)).join('');
+}
+function renderFieldCompare(){
+  const deptSel=document.getElementById('compareDept'),fieldSel=document.getElementById('compareField');
+  if(!deptSel||!fieldSel)return;
+  const previousDept=deptSel.value||'I-O';
+  deptSel.innerHTML=DEPARTMENTS.map(d=>'<option value="'+esc(d.id)+'">'+esc(d.title)+'</option>').join('');
+  deptSel.value=DEPARTMENTS.some(d=>d.id===previousDept)?previousDept:'I-O';
+  const dept=deptSel.value;
+  const names=[];
+  kwRecords.forEach(k=>k.data[dept].fields.forEach(f=>{const name=String(f.name||'').trim();if(name&&!names.some(x=>x.toLocaleLowerCase('pl-PL')===name.toLocaleLowerCase('pl-PL')))names.push(name);}));
+  const previousField=fieldSel.value;
+  fieldSel.innerHTML=names.map(name=>'<option value="'+esc(name)+'">'+esc(name)+'</option>').join('');
+  if(names.includes(previousField))fieldSel.value=previousField;
+  const name=fieldSel.value;
+  const values=document.getElementById('compareValues'),choices=document.getElementById('compareKwChoices'),groups=document.getElementById('fieldGroups');
+  values.innerHTML='';choices.innerHTML='';
+  if(!name){values.textContent='Dodaj nazwy pól w co najmniej jednej księdze, aby rozpocząć porównanie.';}
+  else{
+    const key=name.toLocaleLowerCase('pl-PL');
+    values.innerHTML=kwRecords.map(k=>{const f=k.data[dept].fields.find(x=>String(x.name||'').trim().toLocaleLowerCase('pl-PL')===key);return '<div class="compare-value"><strong>'+esc(k.number||('KW '+(kwRecords.indexOf(k)+1)))+'</strong><br>'+esc(f?f.value:'Pole nie występuje w tej księdze')+'</div>';}).join('');
+    choices.innerHTML=kwRecords.map(k=>{const f=k.data[dept].fields.find(x=>String(x.name||'').trim().toLocaleLowerCase('pl-PL')===key);const occupied=fieldGroups.some(g=>g.dept===dept&&g.name.toLocaleLowerCase('pl-PL')===key&&g.kwIds.includes(k.id));return '<label class="compare-choice"><input type="checkbox" value="'+k.id+'" '+(!occupied?'':'disabled')+'><span>'+esc(k.number||('KW '+(kwRecords.indexOf(k)+1)))+(occupied?' — już połączona w innej grupie':(!f?' — pole zostanie dodane przy łączeniu':''))+'</span></label>';}).join('');
+  }
+  groups.innerHTML=fieldGroups.map((g,i)=>'<div class="field-group-item"><span>'+esc(DEPARTMENTS.find(d=>d.id===g.dept)?.title||g.dept)+' · '+esc(g.name)+' · '+esc(g.kwIds.map(id=>kwRecords.find(k=>k.id===id)?.number||('KW '+(kwRecords.findIndex(k=>k.id===id)+1))).join(' + '))+'</span><button class="btn btn-small btn-danger" type="button" data-remove-group="'+i+'">Usuń</button></div>').join('')||'<span>Nie utworzono jeszcze grup wspólnych.</span>';
+}
+function copyDepartmentFromKw(dept,sourceId){
+  const target=kwRecords.find(k=>k.id===activeKwId);
+  const source=kwRecords.find(k=>k.id===Number(sourceId));
+  if(!target||!source||target.id===source.id||!target.data[dept]||!source.data[dept])return;
+  const current=target.data[dept];
+  const incoming=source.data[dept];
+  const hasContent=current.fields.length||current.mentions.length;
+  if(hasContent&&!window.confirm('Ten dział w bieżącej KW zawiera już dane. Zastąpić je zawartością działu z wybranej księgi?'))return;
+  const cloneFields=incoming.fields.map(f=>({...f,id:nextId++}));
+  const cloneMentions=incoming.mentions.map(m=>({...m,id:nextId++}));
+  target.data[dept]={fields:cloneFields,mentions:cloneMentions};
+  data=target.data;
+  collapsed[dept]=false;
+  // Remove obsolete manual groups for this department because copied data may differ.
+  fieldGroups=fieldGroups.filter(g=>g.dept!==dept);
+  render();
+  showToast('Skopiowano dział '+dept+' z KW '+(kwRecords.findIndex(k=>k.id===source.id)+1)+'.');
+}
+
+function render(){syncActiveKw();renderKwManager();renderEditors();renderPreview();save()}
+function showToast(message){const el=document.getElementById('toast');el.textContent=message;el.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove('show'),3600)}
+function updateValue(target){
+  const dept=target.dataset.dept,id=Number(target.dataset.id),key=target.dataset.bind;
+  if(!dept||!key||!data[dept])return;
+  const collection=(key==='date'||key==='description')?'mentions':'fields';
+  const item=data[dept][collection].find(x=>Number(x.id)===id);
+  if(item){
+    item[key]=target.value;
+    if(key==='value' && item.merged){
+      item.defaultMergedText=false;
+      target.classList.remove('merged-default');
+    }
+    renderPreview();save();
+  }
+}
+document.getElementById('editorSections').addEventListener('change',e=>{
+  const select=e.target.closest('[data-copy-dept]');
+  if(select&&select.value){
+    const dept=select.dataset.copyDept,sourceId=select.value;
+    select.value='';
+    copyDepartmentFromKw(dept,sourceId);
+  }
+});
+document.getElementById('editorSections').addEventListener('input',e=>{
+  if(e.target.matches('[data-bind]'))updateValue(e.target);
+});
+document.getElementById('editorSections').addEventListener('change',e=>{
+  if(e.target.matches('[data-bind]'))updateValue(e.target);
+});
+document.getElementById('editorSections').addEventListener('mousedown',e=>{
+  if(e.target.closest('[data-action="lowercase"]')) e.preventDefault();
+});
+document.getElementById('editorSections').addEventListener('click',e=>{
+  const supBtn=e.target.closest('[data-action="insert-superscript"]');
+  if(supBtn){
+    const field=document.getElementById(supBtn.dataset.target);
+    if(!field)return;
+    const start=field.selectionStart,end=field.selectionEnd;
+    field.focus();
+    field.setRangeText('²',start,end,'end');
+    field.dispatchEvent(new Event('input',{bubbles:true}));
+    return;
+  }
+  const lowerBtn=e.target.closest('[data-action="lowercase"]');
+  if(lowerBtn){
+    const field=document.getElementById(lowerBtn.dataset.target);
+    if(!field)return;
+    const start=field.selectionStart,end=field.selectionEnd;
+    if(start===end){showToast('Najpierw zaznacz tekst, który chcesz zamienić na małe litery.');field.focus();return;}
+    const selected=field.value.slice(start,end).toLocaleLowerCase('pl-PL');
+    field.focus();
+    field.setRangeText(selected,start,end,'select');
+    field.dispatchEvent(new Event('input',{bubbles:true}));
+    return;
+  }
+  const btn=e.target.closest('[data-action]');if(!btn)return;
+  const action=btn.dataset.action,dept=btn.dataset.dept,id=Number(btn.dataset.id);
+  if(action==='toggle'){collapsed[dept]=!collapsed[dept];renderEditors();return}
+  if(!data[dept])return;
+  if(action==='toggle-merge'){
+    const field=data[dept].fields.find(x=>Number(x.id)===id);
+    if(field){
+      field.merged=!field.merged;
+      if(field.merged && !String(field.value||'').trim()){
+        field.value='Brak wpisów';
+        field.defaultMergedText=true;
+      }else if(!field.merged){
+        field.defaultMergedText=false;
+      }
+      render();
+    }
+  }else if(action==='add-field'){
+    const item={id:nextId++,name:'',value:''};data[dept].fields.push(item);collapsed[dept]=false;render();const input=document.getElementById('field-name-'+item.id);if(input)input.focus();
+  }else if(action==='add-mention'){
+    const item={id:nextId++,date:'',description:''};data[dept].mentions.push(item);collapsed[dept]=false;render();const input=document.getElementById('mention-date-'+item.id);if(input)input.focus();
+  }else if(action==='delete-field'){
+    data[dept].fields=data[dept].fields.filter(x=>x.id!==id);render();
+  }else if(action==='delete-mention'){
+    data[dept].mentions=data[dept].mentions.filter(x=>x.id!==id);render();
+  }
+});
+function plainTextFromPreview(){
+  const clone=document.getElementById('preview').cloneNode(true);
+  return clone.innerText||clone.textContent||'';
+}
+async function copyRich(){
+  const preview=document.getElementById('preview');
+  const clone=preview.cloneNode(true);
+  clone.style.cssText='background:#ffffff;color:#1c2721;font-family:Calibri,sans-serif;font-size:10pt;line-height:1.0;width:100%;';
+  clone.querySelectorAll('.report-title,.report-subtitle,.report-section h2').forEach(el=>el.remove());
+  clone.querySelectorAll('.report-section').forEach((el,index)=>el.style.cssText='display:block;margin:0 0 8pt;padding:0 0 0;page-break-inside:avoid;font-family:Calibri,sans-serif;font-size:10pt;line-height:1.0;'+(index<clone.querySelectorAll('.report-section').length-1?'break-after:auto;':''));
+  clone.querySelectorAll('.report-table').forEach(table=>{
+    table.style.cssText='width:100%;border-collapse:collapse;table-layout:fixed;margin:0;font-family:Calibri,sans-serif;font-size:10pt;line-height:10pt;mso-table-lspace:0pt;mso-table-rspace:0pt;';
+    table.setAttribute('width','100%');
+    table.querySelectorAll('colgroup col').forEach(col=>{
+      const width=(col.getAttribute('style')||'').match(/width:\s*([\d.]+)%/);
+      if(width){col.setAttribute('width',width[1]+'%');col.style.width=width[1]+'%';}
+    });
+    table.querySelectorAll('th,td').forEach(cell=>{
+      cell.style.cssText='border:1px solid #aab5ae;padding:0pt 3pt;text-align:left;vertical-align:middle;white-space:normal;word-wrap:break-word;overflow-wrap:anywhere;font-family:Calibri,sans-serif;font-size:10pt;line-height:10pt;mso-line-height-rule:exactly;color:#1c2721;font-weight:normal;margin:0;';
+    });
+    table.querySelectorAll('th').forEach(cell=>{
+      cell.setAttribute('align','center');
+      cell.setAttribute('valign','middle');
+      cell.style.cssText='border:1px solid #aab5ae;background:#e7eee9;text-align:center;vertical-align:middle;font-weight:bold;font-family:Calibri,sans-serif;font-size:10pt;line-height:10pt;padding:0 3pt;margin:0;mso-line-height-rule:exactly;';
+      const text=cell.innerHTML;
+      cell.innerHTML='<p align="center" style="text-align:center;margin:0;padding:0;font-family:Calibri,sans-serif;font-size:10pt;line-height:10pt;mso-line-height-rule:exactly;">'+text+'</p>';
+    });
+    table.querySelectorAll('td[colspan="2"]').forEach(cell=>{
+      if(cell.textContent.trim().toLocaleLowerCase('pl-PL')==='brak wpisów'){
+        cell.setAttribute('align','center');
+        cell.setAttribute('valign','middle');
+        cell.style.cssText='border:1px solid #aab5ae;padding:0pt 3pt;text-align:center;vertical-align:middle;font-family:Calibri,sans-serif;font-size:10pt;line-height:10pt;mso-line-height-rule:exactly;color:#1c2721;font-weight:normal;margin:0;';
+        cell.innerHTML='<p align="center" style="text-align:center;margin:0;padding:0;font-family:Calibri,sans-serif;font-size:10pt;line-height:10pt;mso-line-height-rule:exactly;">'+cell.innerHTML+'</p>';
+      }
+    });
+    const cols=Array.from(table.querySelectorAll('colgroup col'));
+    if(cols.length){
+      const widths=cols.map(col=>{
+        const match=(col.getAttribute('width')||col.getAttribute('style')||'').match(/([0-9.]+)%/);
+        return match?match[1]+'%':null;
+      });
+      table.querySelectorAll('tr').forEach(row=>{
+        const cells=Array.from(row.children).filter(cell=>cell.tagName==='TH'||cell.tagName==='TD');
+        if(cells.length===1 && Number(cells[0].getAttribute('colspan')||1)===widths.length){
+          cells[0].setAttribute('width','100%');
+          cells[0].style.width='100%';
+        }else{
+          let colIndex=0;
+          cells.forEach(cell=>{
+            const span=Number(cell.getAttribute('colspan')||1);
+            if(span===1 && widths[colIndex]){
+              cell.setAttribute('width',widths[colIndex]);
+              cell.style.width=widths[colIndex];
+            }
+            colIndex+=span;
+          });
+        }
+      });
+    }
+    const departmentHeader=table.querySelector('th.department-heading');
+    if(departmentHeader){
+      departmentHeader.setAttribute('align','center');
+      departmentHeader.setAttribute('align','center');
+      departmentHeader.setAttribute('valign','middle');
+      departmentHeader.style.cssText='border-top:2px solid #1f5c46;border-bottom:2px solid #1f5c46;border-left:1px solid #aab5ae;border-right:1px solid #aab5ae;background:#d5e5db;text-align:center !important;vertical-align:middle;padding:2pt 3pt;margin:0;font-family:Calibri,sans-serif;font-size:10pt;font-weight:bold;line-height:10pt;mso-line-height-rule:exactly;color:#174735;';
+    }
+  });
+  clone.querySelectorAll('.mentions-label').forEach(el=>el.style.cssText='font-family:Calibri,Arial,sans-serif;font-size:10pt;font-style:italic;font-weight:bold;margin:3pt 0 2pt;line-height:1.15;color:#1c2721;');
+  clone.querySelectorAll('.mention-table tbody td').forEach(el=>{
+    el.style.fontStyle='italic';
+    el.style.fontFamily='Calibri,Arial,sans-serif';
+    el.style.fontSize='10pt';
+  });
+  clone.querySelectorAll('.report-section').forEach((section,index,sections)=>{
+    if(index<sections.length-1){
+      const spacer=document.createElement('p');
+      spacer.innerHTML='&nbsp;';
+      spacer.style.cssText='font-family:Calibri,sans-serif;font-size:10pt;line-height:10pt;height:10pt;margin:0;padding:0;mso-line-height-rule:exactly;';
+      section.appendChild(spacer);
+    }
+  });
+  const html='<!doctype html><html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40"><head><meta charset="utf-8"><meta http-equiv="Content-Type" content="text/html; charset=utf-8"><style><!-- @page WordSection1{size:841.9pt 595.3pt;margin:28.35pt 28.35pt 28.35pt 28.35pt;} div.WordSection1{page:WordSection1;} body,table,thead,tbody,tr,th,td,div,span,p{font-family:Calibri !important;font-size:10pt !important;line-height:10pt !important;mso-line-height-rule:exactly;margin-top:0pt !important;margin-bottom:0pt !important;padding-top:0pt !important;padding-bottom:0pt !important;} table{border-collapse:collapse;mso-table-lspace:0pt;mso-table-rspace:0pt;margin-bottom:0pt;mso-table-bspace:0pt;} th,td{padding:0pt 3pt !important;line-height:10pt !important;mso-line-height-rule:exactly;vertical-align:middle;} --></style></head><body><div class="WordSection1">'+clone.innerHTML+'</div></body></html>';
+  const plain=preview.innerText||preview.textContent||'';
+  try{
+    if(navigator.clipboard&&window.ClipboardItem){
+      const item=new ClipboardItem({
+        'text/html':new Blob([html],{type:'text/html'}),
+        'text/plain':new Blob([plain],{type:'text/plain'})
+      });
+      await navigator.clipboard.write([item]);
+      document.getElementById('copyStatus').textContent='Skopiowano';
+      showToast('Skopiowano zestawienie. Wklej je teraz do Worda.');
+      return;
+    }
+  }catch(err){}
+  try{
+    const holder=document.createElement('div');
+    holder.contentEditable='true';holder.style.position='fixed';holder.style.left='-10000px';holder.style.top='0';holder.style.opacity='0';holder.innerHTML=clone.innerHTML;document.body.appendChild(holder);
+    const range=document.createRange();range.selectNodeContents(holder);
+    const selection=window.getSelection();selection.removeAllRanges();selection.addRange(range);
+    const ok=document.execCommand('copy');selection.removeAllRanges();holder.remove();
+    if(ok){document.getElementById('copyStatus').textContent='Skopiowano';showToast('Skopiowano zestawienie. Wklej je teraz do Worda.');}
+    else throw new Error('copy failed');
+  }catch(err){
+    document.getElementById('copyStatus').textContent='Nie udało się skopiować';
+    showToast('Przeglądarka zablokowała kopiowanie. Spróbuj otworzyć plik w Chrome lub Edge.');
+  }
+}
+
+
+async function copyAnalysisClipboard(){
+  const button=document.getElementById('copyAnalysis');
+  const status=document.getElementById('copyStatus');
+  const preview=document.getElementById('preview');
+  const selection=window.getSelection();
+  const savedRanges=[];
+  if(selection){
+    for(let i=0;i<selection.rangeCount;i++) savedRanges.push(selection.getRangeAt(i).cloneRange());
+  }
+
+  // Prepare a clipboard-only version of the live preview. The visible preview
+  // is not modified. Explicit cell widths + aggressive word wrapping prevent
+  // Word from widening a column to fit a long string without spaces.
+  function makeClipboardHTML(){
+    const clone=preview.cloneNode(true);
+    // Word may turn cell contents such as "a)" / "b)" into automatic list markers.
+    // Explicitly mark the copied fragment as non-list content.
+    clone.querySelectorAll('td,th,p,div,span').forEach(el=>{
+      el.style.listStyleType='none';
+      el.style.listStylePosition='outside';
+      el.style.setProperty('mso-list','none');
+      el.style.setProperty('mso-level-number-format','none');
+      el.setAttribute('data-no-list','true');
+    });
+    // Give Word explicit normal paragraphs inside cells instead of allowing it to
+    // inherit or infer list formatting from the destination document.
+    clone.querySelectorAll('td,th').forEach(cell=>{
+      const original=cell.innerHTML;
+      cell.innerHTML='<p class="MsoNormal" style="margin:0;padding:0;mso-list:none;list-style-type:none;text-indent:0;font-family:Calibri,sans-serif;font-size:10pt;">'+original+'</p>';
+    });
+    // Break Word's automatic-list pattern recognition without changing the visible text.
+    const walker=document.createTreeWalker(clone,NodeFilter.SHOW_TEXT);
+    const textNodes=[];
+    while(walker.nextNode())textNodes.push(walker.currentNode);
+    textNodes.forEach(node=>{
+      node.nodeValue=node.nodeValue.replace(/(^|\s)([a-zA-Z])\)(?=\s)/g,'$1$2\u200B)');
+    });
+    clone.querySelectorAll('.report-section').forEach(section=>{
+      section.removeAttribute('class');
+      section.style.cssText='margin:0 0 10pt 0;padding:0;font-family:Calibri,sans-serif;font-size:10pt;';
+    });
+    clone.querySelectorAll('.report-table').forEach(table=>{
+      const isMortgage=table.classList.contains('mortgage-table');
+      const isMentions=table.classList.contains('mention-table');
+      const isComparison=table.classList.contains('comparison-table');
+      const colCount=table.querySelectorAll('colgroup col').length;
+      const widths=isComparison?(colCount===2?[22,78]:[22,...Array(colCount-1).fill(78/(colCount-1))]):(isMentions?[25,75]:(isMortgage?[6.5,93.5]:[31,69]));
+      table.setAttribute('width','100%');
+      table.setAttribute('border','1');
+      table.setAttribute('cellspacing','0');
+      table.setAttribute('cellpadding','0');
+      table.style.cssText='width:100%;border-collapse:collapse;table-layout:fixed;mso-table-layout-alt:fixed;mso-table-lspace:0pt;mso-table-rspace:0pt;margin:0;font-family:Calibri,sans-serif;font-size:10pt;';
+      table.querySelectorAll('colgroup').forEach(group=>group.remove());
+      const colgroup=document.createElement('colgroup');
+      widths.forEach(w=>{
+        const col=document.createElement('col');
+        col.setAttribute('width',w+'%');
+        col.style.width=w+'%';
+        colgroup.appendChild(col);
+      });
+      table.insertBefore(colgroup,table.firstChild);
+
+      table.querySelectorAll('tr').forEach(row=>{
+        let index=0;
+        Array.from(row.children).forEach(cell=>{
+          if(!/^(TH|TD)$/.test(cell.tagName)) return;
+          const span=Number(cell.getAttribute('colspan')||1);
+          const header=cell.tagName==='TH';
+          const merged=span>1;
+          const width=merged?100:(widths[index]||widths[0]);
+          cell.setAttribute('width',width+'%');
+          cell.setAttribute('valign','middle');
+          cell.style.cssText='width:'+width+'%;border:1px solid #cbd4ce;padding:0 4px;text-align:'+(header?'center':(cell.getAttribute('align')||'left'))+';vertical-align:middle;white-space:normal;word-wrap:break-word;overflow-wrap:anywhere;word-break:break-all;mso-line-height-rule:exactly;font-family:Calibri,sans-serif;font-size:10pt;line-height:10pt;color:#1c2721;margin:0;'+(header?'background:#e7eee9;font-weight:bold;':'');
+          if(header){
+            cell.setAttribute('align','center');
+            const text=cell.innerHTML;
+            cell.innerHTML='<p align="center" style="text-align:center;margin:0;padding:0;font-family:Calibri,sans-serif;font-size:10pt;line-height:10pt;word-wrap:break-word;overflow-wrap:anywhere;word-break:break-all;">'+text+'</p>';
+          }
+          index+=span;
+        });
+      });
+      table.querySelectorAll('th.department-heading').forEach(cell=>{
+        cell.setAttribute('align','center');
+        cell.style.cssText='border-top:2px solid #1f5c46;border-bottom:2px solid #1f5c46;border-left:1px solid #aab5ae;border-right:1px solid #aab5ae;background:#d5e5db;color:#174735;text-align:center;vertical-align:middle;font-weight:bold;padding:2pt 3pt;font-family:Calibri,sans-serif;font-size:10pt;line-height:10pt;';
+        cell.innerHTML='<p align="center" style="text-align:center;margin:0;padding:0;font-family:Calibri,sans-serif;font-size:10pt;line-height:10pt;font-weight:bold;color:#174735;">'+cell.innerHTML+'</p>';
+      });
+      table.querySelectorAll('td[colspan]').forEach(cell=>{
+        if(cell.textContent.trim().toLocaleLowerCase('pl-PL')==='brak wpisów'){
+          cell.setAttribute('align','center');
+          cell.style.textAlign='center';
+          cell.innerHTML='<p align="center" style="text-align:center;margin:0;padding:0;font-family:Calibri,sans-serif;font-size:10pt;line-height:10pt;">'+cell.innerHTML+'</p>';
+        }
+      });
+    });
+    clone.querySelectorAll('.mentions-label').forEach(el=>{
+      el.style.cssText='margin:3pt 0 2pt;padding:0;font-family:Calibri,sans-serif;font-size:10pt;font-style:italic;font-weight:bold;line-height:10pt;';
+    });
+    clone.querySelectorAll('.mention-table td').forEach(cell=>{
+      cell.style.fontStyle='italic';
+    });
+    return '<!DOCTYPE html><html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40"><head><meta charset="utf-8"><style>td,th,p,div,span{mso-list:none;mso-level-number-format:none;list-style-type:none;list-style-position:outside;}body,table,th,td,p,div{font-family:Calibri,sans-serif;font-size:10pt;line-height:10pt;margin-top:0;margin-bottom:0}table{border-collapse:collapse;table-layout:fixed}td,th{word-wrap:break-word;overflow-wrap:anywhere;word-break:break-all;mso-line-height-rule:exactly}</style></head><body>'+clone.innerHTML+'</body></html>';
+  }
+
+  button.disabled=true;
+  try{
+    const clipboardHTML=makeClipboardHTML();
+    const plain=preview.innerText||preview.textContent||'';
+    let copied=false;
+    // Use the browser's native copy command, but supply Word-specific HTML
+    // through the copy event. This avoids depending on Word to infer widths.
+    const onCopy=e=>{
+      if(!e.clipboardData) return;
+      e.clipboardData.setData('text/html',clipboardHTML);
+      e.clipboardData.setData('text/plain',plain);
+      e.preventDefault();
+    };
+    document.addEventListener('copy',onCopy,{once:true});
+    const range=document.createRange();
+    range.selectNodeContents(preview);
+    selection.removeAllRanges();
+    selection.addRange(range);
+    copied=document.execCommand('copy');
+    document.removeEventListener('copy',onCopy);
+    if(!copied) throw new Error('execCommand copy was blocked');
+    status.textContent='Skopiowano do schowka';
+    showToast('Skopiowano raport. W Wordzie wybierz „Zachowaj formatowanie źródłowe”.');
+  }catch(err){
+    status.textContent='Nie udało się skopiować';
+    showToast('Nie udało się skopiować raportu. Spróbuj ponownie.');
+  }finally{
+    if(selection){
+      selection.removeAllRanges();
+      savedRanges.forEach(r=>{try{selection.addRange(r);}catch(_){ }});
+    }
+    button.disabled=false;
+  }
+}
+document.getElementById('copyAnalysis').addEventListener('click',copyAnalysisClipboard);
+
+
+
+document.getElementById('clearForm').addEventListener('click',()=>{
+  if(!window.confirm('Usunąć wszystkie pola i wzmianki ze wszystkich działów? Tej operacji nie można cofnąć.'))return;
+  kwRecords.forEach(k=>k.data=makeEmpty());data=(kwRecords.find(k=>k.id===activeKwId)||kwRecords[0]).data;nextId=1;collapsed={'I-O':true,'I-Sp':true,'II':true,'III':true,'IV':true};render();document.getElementById('copyStatus').textContent='';showToast('Wyczyszczono dane wszystkich ksiąg.');
+});
+let draggedKwId=null;
+document.getElementById('kwTabs').addEventListener('dragstart',e=>{
+  const tab=e.target.closest('[data-kw-tab]');
+  if(!tab)return;
+  draggedKwId=Number(tab.dataset.kwTab);
+  tab.classList.add('dragging');
+  if(e.dataTransfer){e.dataTransfer.effectAllowed='move';e.dataTransfer.setData('text/plain',String(draggedKwId));}
+});
+document.getElementById('kwTabs').addEventListener('dragover',e=>{
+  const tab=e.target.closest('[data-kw-tab]');
+  if(!tab||!draggedKwId)return;
+  e.preventDefault();
+  document.querySelectorAll('.kw-tab.drop-target').forEach(x=>x.classList.remove('drop-target'));
+  tab.classList.add('drop-target');
+  if(e.dataTransfer)e.dataTransfer.dropEffect='move';
+});
+document.getElementById('kwTabs').addEventListener('dragleave',e=>{
+  const tab=e.target.closest('[data-kw-tab]');
+  if(tab&&!tab.contains(e.relatedTarget))tab.classList.remove('drop-target');
+});
+document.getElementById('kwTabs').addEventListener('drop',e=>{
+  const tab=e.target.closest('[data-kw-tab]');
+  if(!tab||!draggedKwId)return;
+  e.preventDefault();
+  const targetId=Number(tab.dataset.kwTab);
+  const from=kwRecords.findIndex(k=>k.id===draggedKwId);
+  const to=kwRecords.findIndex(k=>k.id===targetId);
+  if(from>=0&&to>=0&&from!==to){
+    const [moved]=kwRecords.splice(from,1);
+    kwRecords.splice(to,0,moved);
+    render();
+    showToast('Zmieniono kolejność ksiąg w raporcie.');
+  }
+  draggedKwId=null;
+});
+document.getElementById('kwTabs').addEventListener('dragend',()=>{
+  draggedKwId=null;
+  document.querySelectorAll('.kw-tab.dragging,.kw-tab.drop-target').forEach(x=>x.classList.remove('dragging','drop-target'));
+});
+document.getElementById('kwTabs').addEventListener('click',e=>{
+  const tab=e.target.closest('[data-kw-tab]');
+  if(tab)switchActiveKw(tab.dataset.kwTab);
+});
+document.getElementById('kwNumber').addEventListener('input',e=>{
+  const active=kwRecords.find(k=>k.id===activeKwId);
+  if(active)active.number=e.target.value;
+  const tab=document.querySelector('#kwTabs [data-kw-tab="'+activeKwId+'"]');
+  if(tab){
+    const label=tab.querySelector('.kw-tab-number');
+    tab.innerHTML='<span class="kw-tab-number">'+(kwRecords.findIndex(k=>k.id===activeKwId)+1)+'.</span>'+escapeTabText(e.target.value||'Nowa księga');
+  }
+  renderPreview();
+  save();
+});
+document.getElementById('addKw').addEventListener('click',()=>{
+  syncActiveKw();
+  const id=nextKwId++;
+  const record={id,number:'',data:makeEmpty()};
+  kwRecords.push(record);activeKwId=id;data=record.data;collapsed={'I-O':true,'I-Sp':true,'II':true,'III':true,'IV':true};render();
+  document.getElementById('kwNumber').focus();
+});
+document.getElementById('removeKw').addEventListener('click',()=>{
+  if(kwRecords.length<=1)return;
+  if(!window.confirm('Usunąć wybraną księgę i jej dane z raportu?'))return;
+  kwRecords=kwRecords.filter(k=>k.id!==activeKwId);
+  activeKwId=kwRecords[0].id;data=kwRecords[0].data;
+  if(kwRecords.length<2)sharedDepartments={};
+  render();
+});
+
+load();render();
+})();
+</script>
+</body>
+</html>
